@@ -3,17 +3,25 @@ import { useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
+import { authText } from "@/lib/authText";
 
 export default function Navbar() {
   const { lang, setLang, t } = useLang();
   const { count } = useCart();
+  const { user } = useAuth();
+  const a = authText[lang];
   const [open, setOpen] = useState(false); // মোবাইল মেনু
+
+  const accountHref = user ? "/account" : "/login";
+  const accountLabel = user ? a.account.title : a.login;
 
   const links = [
     { href: "/", label: t.nav.home },
     { href: "/shop", label: t.nav.shop },
     { href: "/about", label: t.nav.about },
     { href: "/contact", label: t.nav.contact },
+    { href: accountHref, label: accountLabel },
   ];
 
   return (
@@ -39,6 +47,9 @@ export default function Navbar() {
           >
             {lang === "bn" ? "EN" : "বাং"}
           </button>
+          <Link href={accountHref} aria-label={accountLabel} className="text-lg hover:text-brand-gold">
+            👤
+          </Link>
           <Link href="/cart" className="relative text-sm hover:text-brand-gold">
             🛒 {t.nav.cart}
             {count > 0 && (
