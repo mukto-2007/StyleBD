@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
+import { useCart } from "@/context/CartContext";
 
 export default function Navbar() {
   const { lang, setLang, t } = useLang();
+  const { count } = useCart();
   const [open, setOpen] = useState(false); // মোবাইল মেনু
 
   const links = [
@@ -16,16 +19,16 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-brand-black text-brand-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <a href="/" className="text-2xl font-bold tracking-wide">
+        <Link href="/" className="text-2xl font-bold tracking-wide">
           Style<span className="text-brand-gold">BD</span>
-        </a>
+        </Link>
 
         {/* ডেস্কটপ মেনু */}
         <nav className="hidden gap-6 md:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="transition hover:text-brand-gold">
+            <Link key={l.href} href={l.href} className="transition hover:text-brand-gold">
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -36,8 +39,15 @@ export default function Navbar() {
           >
             {lang === "bn" ? "EN" : "বাং"}
           </button>
-          <a href="/cart" className="text-sm hover:text-brand-gold">🛒 {t.nav.cart}</a>
-          <button onClick={() => setOpen(!open)} className="text-2xl md:hidden" aria-label="menu">
+          <Link href="/cart" className="relative text-sm hover:text-brand-gold">
+            🛒 {t.nav.cart}
+            {count > 0 && (
+              <span className="absolute -right-3 -top-2 rounded-full bg-brand-gold px-1.5 text-xs font-bold text-brand-black">
+                {count}
+              </span>
+            )}
+          </Link>
+          <button onClick={() => setOpen(!open)} className="ml-2 text-2xl md:hidden" aria-label="menu">
             {open ? "✕" : "☰"}
           </button>
         </div>
@@ -47,9 +57,9 @@ export default function Navbar() {
       {open && (
         <nav className="flex flex-col gap-1 border-t border-white/10 px-4 pb-3 md:hidden">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="py-2 hover:text-brand-gold">
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-2 hover:text-brand-gold">
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
       )}
