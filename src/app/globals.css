@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* StyleBD ব্র্যান্ডের রং */
+@theme {
+  --color-brand-black: #111111;
+  --color-brand-white: #ffffff;
+  --color-brand-gold: #d4af37;
+}
+
+body {
+  background: #ffffff;
+  color: #111111;
+  font-family: "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* মসৃণ স্ক্রল */
+html {
+  scroll-behavior: smooth;
+}
