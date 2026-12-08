@@ -22,6 +22,7 @@ export const authText = {
       exists: "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।",
       invalid: "ইমেইল বা পাসওয়ার্ড ঠিক নয়।",
       server: "কিছু একটা সমস্যা হয়েছে, একটু পরে আবার চেষ্টা করুন।",
+      tooMany: "অনেকবার চেষ্টা করা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।",
     },
     account: {
       title: "আমার অ্যাকাউন্ট",
@@ -72,6 +73,7 @@ export const authText = {
       exists: "An account with this email already exists.",
       invalid: "Incorrect email or password.",
       server: "Something went wrong, please try again shortly.",
+      tooMany: "Too many attempts, please try again later.",
     },
     account: {
       title: "My Account",

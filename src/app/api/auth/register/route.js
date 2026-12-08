@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limitRequest } from "@/lib/rateLimit";
 import bcrypt from "bcryptjs";
 import { pool } from "@/lib/db";
 import { createSession } from "@/lib/auth";
@@ -9,6 +10,9 @@ function fail(code, status = 400) {
 }
 
 export async function POST(request) {
+  const limited = await limitRequest(request, "register", 5, 3600);
+  if (limited) return limited;
+
   let b;
   try {
     b = await request.json();
