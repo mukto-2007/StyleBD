@@ -22,6 +22,7 @@ export default function Navbar() {
     { href: "/about", label: t.nav.about },
     { href: "/contact", label: t.nav.contact },
     { href: accountHref, label: accountLabel },
+    ...(user && user.role === "admin" ? [{ href: "/admin", label: lang === "bn" ? "অ্যাডমিন" : "Admin" }] : []),
   ];
 
   return (
