@@ -1,4 +1,5 @@
 "use client";
+import Pic from "@/components/Pic";
 import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import { shopText } from "@/lib/shopText";
@@ -22,7 +23,7 @@ export default function ProductCard({ p }) {
         </span>
       )}
       <Link href={`/product/${p.id}`} className="flex h-40 items-center justify-center bg-gray-100 text-6xl transition group-hover:scale-110">
-        {p.emoji}
+        <Pic src={p.images?.[0] || p.emoji} />
       </Link>
       <div className="p-3">
         <Link href={`/product/${p.id}`} className="block truncate font-medium">{p.name[lang]}</Link>

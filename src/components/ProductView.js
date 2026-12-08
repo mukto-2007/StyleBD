@@ -1,4 +1,5 @@
 "use client";
+import Pic from "@/components/Pic";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,7 +64,7 @@ export default function ProductView({ id }) {
                 -{discount}%
               </span>
             )}
-            {p.images[img]}
+            <Pic src={p.images[img]} />
           </div>
           <div className="mt-3 flex gap-3">
             {p.images.map((im, i) => (
@@ -75,7 +76,7 @@ export default function ProductView({ id }) {
                   (img === i ? "border-brand-gold" : "border-transparent")
                 }
               >
-                {im}
+                <Pic src={im} />
               </button>
             ))}
           </div>

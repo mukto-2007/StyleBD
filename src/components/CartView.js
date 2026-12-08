@@ -1,4 +1,5 @@
 "use client";
+import Pic from "@/components/Pic";
 import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -34,7 +35,7 @@ export default function CartView() {
         {lines.map((l) => (
           <div key={l.key} className="flex gap-3 rounded-lg border border-gray-200 p-3">
             <Link href={`/product/${l.id}`} className="flex h-20 w-20 shrink-0 items-center justify-center rounded bg-gray-100 text-4xl">
-              {l.product.emoji}
+              <Pic src={l.product.images?.[0] || l.product.emoji} />
             </Link>
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{l.product.name[lang]}</p>
