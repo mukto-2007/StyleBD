@@ -7,6 +7,8 @@ const tabs = [
   { href: "/admin", label: "অর্ডার" },
   { href: "/admin/products", label: "পণ্য" },
   { href: "/admin/categories", label: "ক্যাটাগরি" },
+  { href: "/admin/customers", label: "কাস্টমার" },
+  { href: "/admin/report", label: "রিপোর্ট" },
 ];
 
 // শুধু অ্যাডমিন দেখবে
