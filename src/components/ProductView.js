@@ -14,7 +14,7 @@ export default function ProductView({ id }) {
   const s = shopText[lang];
   const c = cartText[lang];
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, buyNow } = useCart();
   const p = products.find((x) => x.id === id);
 
   const [img, setImg] = useState(0);
@@ -41,10 +41,11 @@ export default function ProductView({ id }) {
       setMsg({ ok: false, text: s.chooseSize });
       return;
     }
-    addItem({ id: p.id, size, colorIdx: color });
     if (mode === "buy") {
-      router.push("/checkout");
+      buyNow({ id: p.id, size, colorIdx: color });
+      router.push("/checkout?buy=now");
     } else {
+      addItem({ id: p.id, size, colorIdx: color });
       setMsg({ ok: true, text: c.added });
     }
   }
