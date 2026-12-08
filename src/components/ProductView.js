@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { shopText } from "@/lib/shopText";
 import { cartText } from "@/lib/cartText";
 
 export default function ProductView({ id }) {
   const { lang } = useLang();
+  const { products } = useProducts();
   const s = shopText[lang];
   const c = cartText[lang];
   const router = useRouter();

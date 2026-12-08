@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -30,7 +31,11 @@ export default function CheckoutView() {
   const c = t.checkout;
   const o = authText[lang].order;
   const pay = payText[lang];
-  const { lines, subtotal, ready, clear } = useCart();
+  const { lines: cartLines, ready, clear, directLine, clearDirect } = useCart();
+  const params = useSearchParams();
+  const buyMode = params.get("buy") === "now" && !!directLine; // এখনই কিনুন: শুধু একটা পণ্য
+  const lines = buyMode ? [directLine] : cartLines;
+  const subtotal = lines.reduce((n, l) => n + l.product.price * l.qty, 0);
   const { user } = useAuth();
 
   const [form, setForm] = useState({ name: "", phone: "", area: "dhaka", address: "", note: "" });
@@ -135,7 +140,7 @@ export default function CheckoutView() {
       const d = await res.json().catch(() => ({}));
       if (res.ok) {
         setDone({ orderNo: d.orderNo, total: d.total, method: d.method });
-        clear(); // কার্ট খালি করা
+        if (buyMode) clearDirect(); else clear(); // যা কেনা হলো শুধু সেটাই সরানো
       } else {
         const map = {
           stock: o.errStock,

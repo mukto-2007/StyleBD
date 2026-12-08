@@ -1,11 +1,12 @@
 "use client";
 import { useLang } from "@/context/LanguageContext";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import ProductCard from "@/components/ProductCard";
 
 // tag: "featured", "new" বা "best"
 export default function ProductSection({ tag }) {
   const { t } = useLang();
+  const { products } = useProducts();
   const titles = { featured: t.featured, new: t.newArrivals, best: t.bestSelling };
   const items = products.filter((p) => p.tags.includes(tag));
 

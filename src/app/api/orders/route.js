@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import { pool } from "@/lib/db";
 import { getUser } from "@/lib/auth";
-import { products } from "@/lib/products";
+import { mapProduct } from "@/lib/catalog";
 import { DELIVERY } from "@/lib/config";
 import { cleanPhone, isPhone } from "@/lib/validate";
 
@@ -44,11 +44,19 @@ export async function POST(request) {
   }
   const payStatus = method === "cod" ? "unpaid" : "submitted";
 
-  // দাম ও স্টক সার্ভারে আবার হিসাব। ব্রাউজারের পাঠানো দামে ভরসা করা হয় না।
+  // পণ্য ডাটাবেস থেকে আনা। দাম ও স্টক সার্ভারে হিসাব, ব্রাউজারের পাঠানো দামে ভরসা নেই।
+  const ids = [...new Set(b.items.map((it) => Number(it.id)))].filter(Number.isInteger);
+  if (ids.length === 0) return fail("items");
+  const { rows: prodRows } = await pool.query(
+    "SELECT * FROM products WHERE id = ANY($1) AND active = true",
+    [ids]
+  );
+  const byId = new Map(prodRows.map((r) => [r.id, mapProduct(r)]));
+
   const lines = [];
   let subtotal = 0;
   for (const it of b.items) {
-    const p = products.find((x) => x.id === Number(it.id));
+    const p = byId.get(Number(it.id));
     const qty = Number(it.qty);
     if (!p || !Number.isInteger(qty) || qty < 1 || qty > p.stock) return fail("stock");
     const size = String(it.size);
@@ -63,7 +71,7 @@ export async function POST(request) {
   const user = await getUser(); // লগইন না থাকলে null, গেস্টও অর্ডার করতে পারবে
   const orderNo = "SBD-" + Date.now().toString(36).toUpperCase() + randomBytes(2).toString("hex").toUpperCase();
 
-  // অর্ডার ও তার পণ্য একসাথে সেভ হবে, মাঝপথে ব্যর্থ হলে কিছুই সেভ হবে না
+  // অর্ডার, পণ্য ও স্টক কমানো একসাথে। মাঝপথে ব্যর্থ হলে কিছুই সেভ হবে না।
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -76,11 +84,18 @@ export async function POST(request) {
         "INSERT INTO order_items (order_id, product_id, name, size, color, qty, unit_price) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         [rows[0].id, l.p.id, l.p.name.en, l.size, l.color, l.qty, l.p.price]
       );
+      // স্টক কমানো। স্টক কম পড়লে পুরো অর্ডার বাতিল হয়ে যাবে।
+      const upd = await client.query(
+        "UPDATE products SET stock = stock - $1, sold = sold + $1 WHERE id = $2 AND stock >= $1",
+        [l.qty, l.p.id]
+      );
+      if (upd.rowCount === 0) throw new Error("STOCK");
     }
     await client.query("COMMIT");
     return NextResponse.json({ orderNo, subtotal, fee, total, method });
   } catch (e) {
     await client.query("ROLLBACK");
+    if (e.message === "STOCK") return fail("stock");
     // একই TrxID দিয়ে আগেই অর্ডার হয়ে থাকলে
     if (e.code === "23505") return fail("trxUsed", 409);
     console.error(e);

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
-import { products } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { authText } from "@/lib/authText";
 import { payText } from "@/lib/payText";
 
 export default function AccountView() {
   const { lang } = useLang();
+  const { products } = useProducts();
   const a = authText[lang];
   const ac = a.account;
   const router = useRouter();

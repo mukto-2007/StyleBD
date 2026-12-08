@@ -2,12 +2,13 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/context/LanguageContext";
-import { products, categories } from "@/lib/products";
+import { useProducts } from "@/context/ProductsContext";
 import { shopText } from "@/lib/shopText";
 import ProductCard from "@/components/ProductCard";
 
 export default function ShopView() {
   const { lang } = useLang();
+  const { products, categories } = useProducts();
   const s = shopText[lang];
   const params = useSearchParams();
 
