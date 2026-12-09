@@ -10,7 +10,7 @@ export function proxy(request) {
     if (origin) {
       let same = false;
       try {
-        same = new URL(origin).host === headers.get("host");
+        same = new URL(origin).host === (headers.get("x-forwarded-host") || headers.get("host"));
       } catch {}
       if (!same) {
         return NextResponse.json({ error: "forbidden" }, { status: 403 });

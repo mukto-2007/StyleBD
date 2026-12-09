@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 
 function clientIp(request) {
+  const nf = request.headers.get("x-nf-client-connection-ip");
+  if (nf) return nf.trim();
   const xf = request.headers.get("x-forwarded-for");
   if (xf) return xf.split(",")[0].trim();
   return request.headers.get("x-real-ip") || "local";
